@@ -1,0 +1,959 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d18">
+    <title>Artibus | Domain Check</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080d18;
+            --panel: #101827;
+            --panel-2: #141f31;
+            --line: rgba(148, 163, 184, .14);
+            --text: #edf3fb;
+            --muted: #8b9bb2;
+            --teal: #42d6c3;
+            --green: #48d6a0;
+            --amber: #ffc56b;
+            --red: #ff7f86;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 12% -10%, rgba(42,111,130,.22), transparent 36%),
+                radial-gradient(ellipse at 95% 8%, rgba(66,214,195,.09), transparent 28%),
+                var(--bg);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.55;
+        }
+
+        .topbar {
+            border-bottom: 1px solid var(--line);
+            background: rgba(8,13,24,.85);
+            padding: 19px 20px;
+        }
+
+        .topbar-inner,
+        main {
+            width: min(100% - 36px, 1060px);
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            font-size: 13px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: #07131a;
+            font-weight: 900;
+            font-size: 17px;
+            background: linear-gradient(145deg, #70f0d9, #21a99e);
+        }
+
+        .topbar p {
+            margin: 5px 0 0 50px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        main {
+            padding: 48px 0 58px;
+        }
+
+        .intro {
+            margin-bottom: 26px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: var(--teal);
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 20px;
+            height: 1px;
+            background: var(--teal);
+        }
+
+        h1 {
+            margin: 0 0 9px;
+            font-size: clamp(30px, 5vw, 43px);
+            line-height: 1.1;
+            letter-spacing: -.055em;
+        }
+
+        .intro p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .search-card,
+        .card,
+        details {
+            background: linear-gradient(145deg, #141f31, #0d1624);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 20px 55px rgba(0,0,0,.18);
+        }
+
+        .search-card {
+            padding: 14px;
+            margin-bottom: 22px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            min-width: 0;
+            flex: 1;
+            height: 54px;
+            border: 1px solid rgba(148,163,184,.19);
+            border-radius: 12px;
+            padding: 0 17px;
+            color: var(--text);
+            background: #0a1322;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        input:focus {
+            border-color: var(--teal);
+            box-shadow: 0 0 0 4px rgba(66,214,195,.09);
+        }
+
+        button {
+            border: 0;
+            border-radius: 12px;
+            padding: 0 22px;
+            min-height: 54px;
+            color: #07191b;
+            background: linear-gradient(135deg, #70efda, #36c6b7);
+            font-size: 13px;
+            font-weight: 850;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .hint {
+            margin: 10px 4px 0;
+            color: #71829a;
+            font-size: 11px;
+        }
+
+        .message {
+            display: none;
+            margin-bottom: 18px;
+            padding: 13px 15px;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .message.error {
+            display: block;
+            color: var(--red);
+            background: rgba(255,127,134,.12);
+        }
+
+        .message.info {
+            display: block;
+            color: #9bc7ec;
+            background: rgba(93,161,219,.1);
+        }
+
+        #results {
+            display: none;
+        }
+
+        .summary {
+            padding: 26px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 88% 12%, rgba(66,214,195,.12), transparent 30%),
+                linear-gradient(135deg, #14243a, #101a2a);
+        }
+
+        .summary-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .domain {
+            font-size: clamp(23px, 4vw, 32px);
+            font-weight: 780;
+            letter-spacing: -.045em;
+            overflow-wrap: anywhere;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 999px;
+            padding: 7px 11px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status.active {
+            color: var(--green);
+            background: rgba(72,214,160,.12);
+        }
+
+        .status.warning {
+            color: var(--amber);
+            background: rgba(255,197,107,.12);
+        }
+
+        .status.inactive {
+            color: var(--red);
+            background: rgba(255,127,134,.12);
+        }
+
+        .expiry {
+            margin-top: 26px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .expiry strong {
+            color: var(--teal);
+            font-size: 42px;
+            line-height: 1;
+            letter-spacing: -.06em;
+        }
+
+        .expiry span {
+            color: #c0ccdc;
+            font-size: 14px;
+        }
+
+        .expiry-note {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            padding: 21px;
+            min-width: 0;
+        }
+
+        .card h2 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 18px;
+            font-size: 14px;
+        }
+
+        .card h2::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            background: var(--teal);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px 14px;
+        }
+
+        .metric small,
+        .field small {
+            display: block;
+            color: #8091a9;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .metric strong {
+            display: block;
+            color: #e8eef7;
+            font-size: 14px;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .field {
+            padding: 12px 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .field:first-of-type {
+            border-top: 0;
+            padding-top: 0;
+        }
+
+        .field strong {
+            color: #dbe5f1;
+            font-size: 13px;
+            font-weight: 620;
+            overflow-wrap: anywhere;
+        }
+
+        .dns-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .dns-item {
+            background: #0a1423;
+            border: 1px solid rgba(148,163,184,.12);
+            border-radius: 9px;
+            padding: 10px 12px;
+            color: #b8d8d4;
+            font-size: 12px;
+            font-family: monospace;
+            overflow-wrap: anywhere;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(148,163,184,.1);
+            color: #b7c5d8;
+            border: 1px solid rgba(148,163,184,.12);
+            border-radius: 6px;
+            padding: 4px 8px;
+            margin: 3px 4px 3px 0;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        details {
+            padding: 16px 19px;
+        }
+
+        summary {
+            cursor: pointer;
+            color: #cbd7e6;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        pre {
+            overflow: auto;
+            max-height: 420px;
+            padding: 15px;
+            background: #080f1b;
+            color: #b9d9d5;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            color: #66768d;
+            font-size: 11px;
+            padding: 27px 16px 0;
+        }
+
+        footer a {
+            color: var(--teal);
+            text-decoration: none;
+        }
+
+        @media (max-width: 640px) {
+            .topbar-inner,
+            main {
+                width: min(100% - 28px, 1060px);
+            }
+
+            main {
+                padding-top: 34px;
+            }
+
+            .search-row {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .summary {
+                padding: 21px;
+            }
+
+            .summary-top {
+                flex-direction: column;
+            }
+
+            .card {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="brand-mark">A</div>
+            <span>ARTIBUS <span style="font-weight:400;color:#9eafc7">TECNOLOGIA</span></span>
+        </div>
+        <p>Consulta pública de informações de domínios .br</p>
+    </div>
+</header>
+
+<main>
+
+    <section class="intro">
+        <div class="eyebrow">Ferramenta gratuita · Registro.br</div>
+        <h1>Consulta de domínio</h1>
+        <p>Consulte registro, vencimento, DNS e informações técnicas diretamente no RDAP do Registro.br.</p>
+    </section>
+
+    <form class="search-card" id="searchForm">
+        <div class="search-row">
+            <input
+                id="domainInput"
+                type="text"
+                value="artibus.com.br"
+                placeholder="Digite um domínio"
+                autocomplete="off"
+                spellcheck="false"
+            >
+            <button id="searchButton" type="submit">
+                Consultar domínio
+            </button>
+        </div>
+        <p class="hint">Informe apenas o domínio, sem https:// ou caminhos adicionais.</p>
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <section id="results">
+
+        <div class="card summary">
+            <div class="summary-top">
+                <div>
+                    <div class="domain" id="domainName">—</div>
+                    <div class="subtitle">Dados consultados no Registro.br</div>
+                </div>
+
+                <span class="status" id="domainStatus">—</span>
+            </div>
+
+            <div class="expiry">
+                <strong id="daysRemaining">—</strong>
+                <span id="remainingLabel">—</span>
+            </div>
+
+            <div class="expiry-note" id="expiryDate">Expiração: —</div>
+        </div>
+
+        <div class="grid">
+
+            <article class="card">
+                <h2>Datas importantes</h2>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <small>Data de registro</small>
+                        <strong id="registrationDate">—</strong>
+                    </div>
+
+                    <div class="metric">
+                        <small>Data de expiração</small>
+                        <strong id="expirationDate">—</strong>
+                    </div>
+
+                    <div class="metric">
+                        <small>Última alteração</small>
+                        <strong id="lastChanged">—</strong>
+                    </div>
+
+                    <div class="metric">
+                        <small>Consulta realizada</small>
+                        <strong id="queriedAt">—</strong>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <h2>Configuração DNS</h2>
+
+                <div class="field">
+                    <small>DNSSEC</small>
+                    <strong id="dnssec">—</strong>
+                </div>
+
+                <div class="field">
+                    <small>Servidores DNS</small>
+                    <div class="dns-list" id="nameservers"></div>
+                </div>
+            </article>
+
+            <article class="card">
+                <h2>Informações do registro</h2>
+
+                <div class="field">
+                    <small>Domínio consultado</small>
+                    <strong id="handle">—</strong>
+                </div>
+
+                <div class="field">
+                    <small>Status técnico</small>
+                    <div id="statusTags"></div>
+                </div>
+
+                <div class="field">
+                    <small>Fonte</small>
+                    <strong>Registro.br — RDAP</strong>
+                </div>
+            </article>
+
+            <article class="card">
+                <h2>Contato do registro</h2>
+
+                <div class="field">
+                    <small>Titular</small>
+                    <strong id="registrant">Não informado</strong>
+                </div>
+
+                <div class="field">
+                    <small>Contato administrativo</small>
+                    <strong id="adminContact">Não informado</strong>
+                </div>
+
+                <div class="field">
+                    <small>Contato técnico</small>
+                    <strong id="technicalContact">Não informado</strong>
+                </div>
+
+                <p style="color:#8091a9;font-size:11px">
+                    Dados pessoais e identificadores não são exibidos nesta consulta.
+                </p>
+            </article>
+
+        </div>
+
+        <details>
+            <summary>Ver resposta JSON original</summary>
+            <pre id="rawJson"></pre>
+        </details>
+
+    </section>
+
+    <footer>
+        Dados fornecidos pelo
+        <a href="https://registro.br/" target="_blank">Registro.br</a>
+        através do protocolo RDAP.
+    </footer>
+
+</main>
+
+<script>
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("domainInput");
+    const button = document.getElementById("searchButton");
+    const message = document.getElementById("message");
+    const results = document.getElementById("results");
+
+    function cleanDomain(value) {
+        return value.trim()
+            .replace(/^https?:\/\//i, "")
+            .split("/")[0]
+            .split("?")[0]
+            .split("#")[0]
+            .replace(/:\d+$/, "")
+            .replace(/\.$/, "")
+            .toLowerCase();
+    }
+
+    function getEvent(data, action) {
+        return (data.events || []).find(
+            item => item.eventAction === action
+        )?.eventDate || null;
+    }
+
+    function formatDate(value, includeTime = false) {
+        if (!value) return "Não informado";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Não informado";
+        }
+
+        return new Intl.DateTimeFormat("pt-BR", {
+            timeZone: "America/Sao_Paulo",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            ...(includeTime ? {
+                hour: "2-digit",
+                minute: "2-digit"
+            } : {})
+        }).format(date);
+    }
+
+    function daysUntil(value) {
+        if (!value) return null;
+
+        const target = new Date(value);
+
+        if (Number.isNaN(target.getTime())) {
+            return null;
+        }
+
+        return Math.ceil(
+            (target.getTime() - Date.now()) / 86400000
+        );
+    }
+
+    function setText(id, value) {
+        document.getElementById(id).textContent =
+            value ?? "Não informado";
+    }
+
+    function showMessage(text, type = "error") {
+        message.textContent = text;
+        message.className = "message " + type;
+    }
+
+    function hideMessage() {
+        message.textContent = "";
+        message.className = "message";
+    }
+
+    function getVcardValue(entity, field) {
+        const entries = entity?.vcardArray?.[1] || [];
+
+        const item = entries.find(
+            entry => entry[0] === field
+        );
+
+        if (!item) return null;
+
+        const value = item[3];
+
+        return Array.isArray(value)
+            ? value.filter(Boolean).join(", ")
+            : value;
+    }
+
+    function findEntity(data, role) {
+        return (data.entities || []).find(
+            entity => (entity.roles || []).includes(role)
+        );
+    }
+
+    function safeStatus(status) {
+        const labels = {
+            active: "Ativo",
+            inactive: "Inativo",
+            pendingCreate: "Criação pendente",
+            pendingDelete: "Exclusão pendente",
+            pendingRenew: "Renovação pendente",
+            pendingTransfer: "Transferência pendente",
+            pendingUpdate: "Atualização pendente",
+            clientHold: "Bloqueio pelo titular",
+            serverHold: "Bloqueio pelo servidor",
+            clientTransferProhibited: "Transferência bloqueada",
+            serverTransferProhibited: "Transferência bloqueada pelo servidor"
+        };
+
+        return labels[status] || status;
+    }
+
+    function render(data) {
+        const registration = getEvent(data, "registration");
+        const expiration = getEvent(data, "expiration");
+        const changed = getEvent(data, "last changed");
+
+        const remaining = daysUntil(expiration);
+        const statuses = data.status || [];
+
+        setText("domainName", data.ldhName || data.handle);
+        setText("handle", data.handle || data.ldhName);
+
+        setText("registrationDate", formatDate(registration));
+        setText("expirationDate", formatDate(expiration));
+        setText("lastChanged", formatDate(changed));
+
+        setText(
+            "queriedAt",
+            formatDate(new Date().toISOString(), true)
+        );
+
+        setText(
+            "expiryDate",
+            "Expiração informada: " + formatDate(expiration)
+        );
+
+        const statusElement =
+            document.getElementById("domainStatus");
+
+        const active = statuses.includes("active");
+
+        statusElement.textContent = active
+            ? "● Ativo"
+            : statuses.length
+                ? safeStatus(statuses[0])
+                : "Status não informado";
+
+        statusElement.className =
+            "status " + (active ? "active" : "inactive");
+
+        const daysElement =
+            document.getElementById("daysRemaining");
+
+        const labelElement =
+            document.getElementById("remainingLabel");
+
+        if (remaining === null) {
+            daysElement.textContent = "—";
+            labelElement.textContent = "Prazo não informado";
+        } else if (remaining > 0) {
+            daysElement.textContent =
+                remaining + (remaining === 1 ? " dia" : " dias");
+
+            labelElement.textContent = "para a expiração";
+        } else if (remaining === 0) {
+            daysElement.textContent = "Hoje";
+            labelElement.textContent = "é a data de expiração";
+        } else {
+            daysElement.textContent =
+                Math.abs(remaining) +
+                (remaining === -1 ? " dia" : " dias");
+
+            labelElement.textContent =
+                "desde a data de expiração";
+        }
+
+        if (remaining !== null && remaining <= 30) {
+            statusElement.className =
+                "status " + (remaining < 0 ? "inactive" : "warning");
+        }
+
+        const dnssec = data.secureDNS?.delegationSigned;
+
+        setText(
+            "dnssec",
+            dnssec === true
+                ? "Assinado / ativado"
+                : dnssec === false
+                    ? "Não assinado / desativado"
+                    : "Não informado"
+        );
+
+        const dnsContainer =
+            document.getElementById("nameservers");
+
+        dnsContainer.replaceChildren();
+
+        (data.nameservers || []).forEach(server => {
+            const item = document.createElement("div");
+
+            item.className = "dns-item";
+            item.textContent = server.ldhName || "Servidor sem nome";
+
+            dnsContainer.appendChild(item);
+        });
+
+        if (!data.nameservers?.length) {
+            dnsContainer.textContent =
+                "Nenhum servidor DNS informado";
+        }
+
+        const tags = document.getElementById("statusTags");
+        tags.replaceChildren();
+
+        statuses.forEach(status => {
+            const tag = document.createElement("span");
+
+            tag.className = "tag";
+            tag.textContent = safeStatus(status);
+
+            tags.appendChild(tag);
+        });
+
+        if (!statuses.length) {
+            tags.textContent = "Não informado";
+        }
+
+        const registrant = findEntity(data, "registrant");
+        const admin = findEntity(data, "administrative");
+        const technical = findEntity(data, "technical");
+
+        setText(
+            "registrant",
+            getVcardValue(registrant, "fn") ||
+            "Não informado publicamente"
+        );
+
+        setText(
+            "adminContact",
+            getVcardValue(admin, "fn") ||
+            "Não informado publicamente"
+        );
+
+        setText(
+            "technicalContact",
+            getVcardValue(technical, "fn") ||
+            "Não informado publicamente"
+        );
+
+        document.getElementById("rawJson").textContent =
+            JSON.stringify(data, null, 2);
+
+        results.style.display = "block";
+    }
+
+    async function consult(domain) {
+        if (
+            !domain ||
+            !/^[a-z0-9.-]+$/i.test(domain) ||
+            !domain.includes(".")
+        ) {
+            showMessage(
+                "Informe um domínio válido, como exemplo.com.br."
+            );
+
+            results.style.display = "none";
+            return;
+        }
+
+        hideMessage();
+        results.style.display = "none";
+
+        button.disabled = true;
+        button.textContent = "Consultando...";
+
+        try {
+            const response = await fetch(
+                "https://rdap.registro.br/domain/" +
+                encodeURIComponent(domain),
+                {
+                    headers: {
+                        "Accept": "application/rdap+json, application/json"
+                    }
+                }
+            );
+
+            if (response.status === 404) {
+                showMessage(
+                    "Domínio não encontrado no Registro.br. " +
+                    "Ele pode não estar registrado ou não ser atendido por este serviço."
+                );
+
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    "Erro HTTP " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            render(data);
+
+        } catch (error) {
+            console.error(error);
+
+            showMessage(
+                "Não foi possível consultar o RDAP diretamente pelo navegador. " +
+                "Isso pode ocorrer por bloqueio CORS ou indisponibilidade do serviço. " +
+                "Se persistir, será necessário utilizar um endpoint PHP no servidor da Artibus."
+            );
+
+        } finally {
+            button.disabled = false;
+            button.textContent = "Consultar domínio";
+        }
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+
+        const domain = cleanDomain(input.value);
+
+        input.value = domain;
+
+        consult(domain);
+    });
+
+    // Consulta inicial
+    consult(cleanDomain(input.value));
+</script>
+
+</body>
+</html>

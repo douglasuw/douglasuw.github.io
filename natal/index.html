@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e7490">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gastos da Praia</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --texto: #0f172a;
+      --suave: #64748b;
+      --borda: #e2e8f0;
+      --cor: #0e7490;
+      --cor-clara: #ecfeff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--texto);
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    h1 { font-size: 1.5rem; }
+    .sub { color: var(--suave); font-size: .9rem; margin-bottom: 18px; }
+
+    .resumo { display: grid; gap: 12px; margin-bottom: 28px; }
+    .total, .pessoa { border-radius: 18px; padding: 20px; }
+    .total {
+      background: linear-gradient(135deg, #0e7490, #155e75);
+      color: #fff;
+    }
+    .pessoa { background: var(--cor-clara); border: 1px solid #a5f3fc; }
+    .rotulo { font-size: .85rem; font-weight: 600; opacity: .85; }
+    .numero {
+      display: block;
+      font-size: 2.2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em;
+    }
+    .pessoa .numero { color: var(--cor); }
+
+    h2 { font-size: 1rem; margin-bottom: 12px; }
+    ul { list-style: none; display: grid; gap: 10px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .linha { display: flex; justify-content: space-between; gap: 12px; }
+    .info { min-width: 0; overflow-wrap: anywhere; }
+    .descricao { font-weight: 650; }
+    .local { color: var(--suave); font-size: .85rem; margin-top: 2px; }
+    .valor {
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      border: 0;
+      border-radius: 12px;
+      min-height: 44px;
+    }
+    .ver-nota {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--cor-clara);
+      color: var(--cor);
+    }
+    .ver-nota:active { background: #cffafe; }
+    .vazio { color: var(--suave); text-align: center; padding: 24px; }
+
+    dialog {
+      width: min(94vw, 480px);
+      max-height: 90dvh;
+      margin: auto;
+      padding: 12px;
+      border: 0;
+      border-radius: 18px;
+      background: var(--card);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, .75); }
+    dialog img {
+      display: block;
+      width: 100%;
+      max-height: calc(90dvh - 130px);
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    .titulo-nota { font-weight: 650; margin: 0 4px 10px; }
+    .erro { color: #b91c1c; padding: 24px 4px; text-align: center; overflow-wrap: anywhere; }
+    .fechar {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--cor);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🏖️ Gastos da Praia</h1>
+    <p class="sub" id="subtitulo"></p>
+
+    <section class="resumo">
+      <div class="total">
+        <span class="rotulo">Total gasto (<span id="qtd">0 compras</span>)</span>
+        <strong class="numero" id="total">R$ 0,00</strong>
+      </div>
+      <div class="pessoa">
+        <span class="rotulo">Valor por pessoa</span>
+        <strong class="numero" id="por-pessoa">R$ 0,00</strong>
+      </div>
+    </section>
+
+    <h2>Compras</h2>
+    <ul id="lista"></ul>
+  </main>
+
+  <dialog id="modal">
+    <p class="titulo-nota" id="modal-titulo"></p>
+    <img id="modal-img" alt="Nota fiscal">
+    <p class="erro" id="modal-erro" hidden></p>
+    <button type="button" class="fechar" id="fechar">Fechar</button>
+  </dialog>
+
+  <script>
+    // ============================================================
+    //  EDITE AQUI
+    //  valor: número com PONTO nos centavos, sem "R$" (ex.: 1234.50)
+    //  notaFiscal: "img/arquivo.jpg" ou "" para não mostrar o botão
+    // ============================================================
+    const PESSOAS = 9;
+
+    const compras = [
+      { descricao: "Compras do mercado", local: "Supermercado Exemplo", valor: 487.35, notaFiscal: "img/nota1.jpg" },
+      { descricao: "Carne e carvão",     local: "Açougue Exemplo",      valor: 215.90, notaFiscal: "img/nota2.jpg" },
+      { descricao: "Gelo",               local: "Posto Exemplo",        valor: 36.00,  notaFiscal: "" },
+    ];
+    // ============================================================
+
+    const $ = (id) => document.getElementById(id);
+    const moeda = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function criar(tag, classe, texto) {
+      const el = document.createElement(tag);
+      if (classe) el.className = classe;
+      if (texto !== undefined) el.textContent = texto;
+      return el;
+    }
+
+    function abrirNota(compra) {
+      $("modal-titulo").textContent = `${compra.descricao} · ${moeda(compra.valor)}`;
+      $("modal-erro").hidden = true;
+      $("modal-img").hidden = false;
+      $("modal-img").src = compra.notaFiscal.trim();
+      $("modal").showModal();
+    }
+
+    function renderizar() {
+      // soma em centavos para não acumular erro de arredondamento
+      const total = compras.reduce((soma, c) => soma + Math.round(c.valor * 100), 0) / 100;
+
+      $("total").textContent = moeda(total);
+      $("por-pessoa").textContent = moeda(total / PESSOAS);
+      $("qtd").textContent = `${compras.length} ${compras.length === 1 ? "compra" : "compras"}`;
+      $("subtitulo").textContent = `Rateio entre ${PESSOAS} pessoas`;
+
+      const lista = $("lista");
+      if (!compras.length) {
+        lista.append(criar("li", "vazio", "Nenhuma compra ainda."));
+        return;
+      }
+
+      compras.forEach((compra) => {
+        const item = criar("li", "item");
+        const linha = criar("div", "linha");
+        const info = criar("div", "info");
+
+        info.append(
+          criar("p", "descricao", compra.descricao),
+          criar("p", "local", `📍 ${compra.local}`)
+        );
+        linha.append(info, criar("span", "valor", moeda(compra.valor)));
+        item.append(linha);
+
+        if (compra.notaFiscal && compra.notaFiscal.trim()) {
+          const botao = criar("button", "ver-nota", "🧾 Ver nota fiscal");
+          botao.type = "button";
+          botao.addEventListener("click", () => abrirNota(compra));
+          item.append(botao);
+        }
+
+        lista.append(item);
+      });
+    }
+
+    $("modal-img").addEventListener("error", () => {
+      $("modal-img").hidden = true;
+      $("modal-erro").textContent = `Imagem não encontrada: ${$("modal-img").getAttribute("src")}`;
+      $("modal-erro").hidden = false;
+    });
+    $("fechar").addEventListener("click", () => $("modal").close());
+    // toque fora da imagem também fecha
+    $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) $("modal").close(); });
+
+    renderizar();
+  </script>
+</body>
+</html>

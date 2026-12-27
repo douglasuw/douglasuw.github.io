@@ -112,7 +112,7 @@
 </head>
 <body>
   <main>
-    <h1>🏖️ Gastos da Praia</h1>
+    <h1>🏖️ Natal na Praia</h1>
     <p class="sub" id="subtitulo"></p>
 
     <section class="resumo">
@@ -182,7 +182,7 @@
       $("total").textContent = moeda(total);
       $("por-pessoa").textContent = moeda(total / PESSOAS);
       $("qtd").textContent = `${compras.length} ${compras.length === 1 ? "compra" : "compras"}`;
-      $("subtitulo").textContent = `Rateio entre ${PESSOAS} pessoas`;
+      $("subtitulo").textContent = `${PESSOAS} pessoas`;
 
       const lista = $("lista");
       if (!compras.length) {
